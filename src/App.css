@@ -372,3 +372,152 @@
         display: none;
     }
 }
+
+/* QUEUEFLOW - MINIMAL SAGE THEME */
+
+:root {
+    --primary: #789486;
+    --primary-dark: #526F61;
+    --background: #F4F5F1;
+    --surface: #FFFFFF;
+    --text: #242C2A;
+    --muted: #77817B;
+    --border: #E4E8E2;
+    --soft-sage: #DCE8DF;
+}
+
+/* Main background */
+
+body {
+    background: var(--background);
+    color: var(--text);
+}
+
+/* Navbar */
+
+.navbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand h2 span {
+    color: var(--primary-dark);
+}
+
+.brand-icon {
+    background: var(--primary-dark);
+}
+
+/* Search */
+
+.search-box input {
+    background: #F8F9F6;
+    border: 1px solid var(--border);
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: var(--primary);
+}
+
+/* Profile */
+
+.avatar {
+    background: var(--soft-sage);
+    color: var(--primary-dark);
+}
+
+/* System banner */
+
+.system-banner {
+    background: #EAF1EB;
+    color: #42634F;
+}
+
+.status-dot {
+    background: #789486;
+}
+
+/* Sidebar */
+
+.sidebar {
+    background: #FFFFFF;
+    border-color: var(--border);
+}
+
+.menu-item {
+    color: #68736C;
+}
+
+.menu-item:hover,
+.menu-item.active {
+    background: #EAF1EB;
+    color: var(--primary-dark);
+}
+
+.sidebar-bottom {
+    background: #F0F3EE;
+    color: var(--text);
+}
+
+/* Main content */
+
+.main-content {
+    background: var(--background);
+}
+
+.welcome-section h1,
+.queue-heading h2 {
+    color: var(--text);
+}
+
+/* Buttons */
+
+.create-button {
+    background: var(--primary-dark);
+    color: white;
+    transition: 0.2s ease;
+}
+
+.create-button:hover {
+    background: #405A4D;
+}
+
+/* Statistics */
+
+.stat-card,
+.queue-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(36, 44, 42, 0.025);
+}
+
+.stat-card h2 {
+    color: var(--text);
+}
+
+/* Queue cards */
+
+.token-number {
+    color: var(--primary-dark);
+}
+
+.queue-status.waiting {
+    background: #F5EBD9;
+    color: #92703C;
+}
+
+.queue-status.serving {
+    background: #E7EEE9;
+    color: #526F61;
+}
+
+.queue-status.completed {
+    background: #DCEBE0;
+    color: #42634F;
+}
+
+.queue-card:hover {
+    border-color: #C5D5C9;
+    box-shadow: 0 7px 20px rgba(36, 44, 42, 0.06);
+}
