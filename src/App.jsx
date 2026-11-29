@@ -14,6 +14,8 @@ import StudentDashboard from "./pages/student/StudentDashboard";
 import GenerateToken from "./pages/student/GenerateToken";
 import TokenDetails from "./pages/student/TokenDetails";
 import TokenHistory from "./pages/student/TokenHistory";
+import Notifications from "./pages/student/Notifications";
+import Settings from "./pages/student/Settings";
 
 // Staff pages
 import StaffDashboard from "./pages/staff/StaffDashboard";
@@ -29,23 +31,21 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Authentication */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/student-login" element={<StudentLogin />} />
         <Route path="/student-signup" element={<StudentSignup />} />
         <Route path="/staff-login" element={<StaffLogin />} />
         <Route path="/admin-login" element={<AdminLogin />} />
 
-        {/* Student portal */}
         <Route path="/student-dashboard" element={<StudentDashboard />} />
         <Route path="/generate-token" element={<GenerateToken />} />
         <Route path="/token-details" element={<TokenDetails />} />
         <Route path="/token-history" element={<TokenHistory />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/settings" element={<Settings />} />
 
-        {/* Staff portal */}
         <Route path="/staff-dashboard" element={<StaffDashboard />} />
 
-        {/* Admin portal */}
         <Route path="/admin-dashboard" element={<AdminDashboard />} />
         <Route path="/manage-queue" element={<ManageQueue />} />
         <Route path="/manage-students" element={<ManageStudents />} />

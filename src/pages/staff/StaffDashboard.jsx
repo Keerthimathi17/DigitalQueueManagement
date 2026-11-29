@@ -1,11 +1,10 @@
 
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Ticket,
   History,
-  UserRound,
   Settings,
   LogOut,
   Bell,
@@ -17,32 +16,33 @@ import {
   GraduationCap,
   BookOpen,
   Building2,
-  BriefcaseBusiness,
-  Menu
+  Menu,
 } from "lucide-react";
 
 const StaffDashboard = () => {
+  const location = useLocation();
+
   const services = [
     {
       name: "Accounts",
       description: "Fee and account-related assistance",
-      icon: Wallet
+      icon: Wallet,
     },
     {
       name: "Examination Cell",
       description: "Certificates and examination queries",
-      icon: GraduationCap
+      icon: GraduationCap,
     },
     {
       name: "Library",
       description: "Library-related assistance",
-      icon: BookOpen
+      icon: BookOpen,
     },
     {
       name: "Administration",
       description: "General college services",
-      icon: Building2
-    }
+      icon: Building2,
+    },
   ];
 
   const recentTokens = [
@@ -50,20 +50,20 @@ const StaffDashboard = () => {
       token: "QF312",
       service: "Accounts",
       date: "25 Nov 2026",
-      status: "Completed"
+      status: "Completed",
     },
     {
       token: "QF287",
       service: "Library",
       date: "21 Nov 2026",
-      status: "Completed"
+      status: "Completed",
     },
     {
       token: "QF264",
       service: "Examination Cell",
       date: "18 Nov 2026",
-      status: "Cancelled"
-    }
+      status: "Cancelled",
+    },
   ];
 
   return (
@@ -90,7 +90,12 @@ const StaffDashboard = () => {
 
         <nav className="dashboard-menu">
 
-          <Link to="/staff-dashboard" className="active">
+          <Link
+            to="/staff-dashboard"
+            className={
+              location.pathname === "/staff-dashboard" ? "active" : ""
+            }
+          >
             <LayoutDashboard size={19} />
             Dashboard
           </Link>
@@ -100,9 +105,24 @@ const StaffDashboard = () => {
             Generate Token
           </Link>
 
+          <Link to="/token-details">
+            <Ticket size={19} />
+            Token Details
+          </Link>
+
           <Link to="/token-history">
             <History size={19} />
             Token History
+          </Link>
+
+          <Link
+            to="/notifications"
+            className={
+              location.pathname === "/notifications" ? "active" : ""
+            }
+          >
+            <Bell size={19} />
+            Notifications
           </Link>
 
         </nav>
@@ -111,15 +131,15 @@ const StaffDashboard = () => {
 
         <nav className="dashboard-menu">
 
-          <a href="#staff-profile">
-            <UserRound size={19} />
-            My Profile
-          </a>
-
-          <a href="#staff-settings">
+          <Link
+            to="/settings"
+            className={
+              location.pathname === "/settings" ? "active" : ""
+            }
+          >
             <Settings size={19} />
             Settings
-          </a>
+          </Link>
 
         </nav>
 
@@ -158,13 +178,14 @@ const StaffDashboard = () => {
               <input placeholder="Search services..." />
             </div>
 
-            <button
+            <Link
+              to="/notifications"
               className="notification-btn"
               aria-label="Notifications"
             >
               <Bell size={19} />
               <span></span>
-            </button>
+            </Link>
 
             <div className="topbar-avatar">S</div>
 

@@ -1,13 +1,18 @@
 
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+
 function Sidebar() {
+    const location = useLocation();
 
     const menuItems = [
-        { icon: "▦", name: "Dashboard" },
-        { icon: "🎫", name: "Manage Queue" },
-        { icon: "＋", name: "Generate Token" },
-        { icon: "♙", name: "Students" },
-        { icon: "▤", name: "Service History" },
-        { icon: "⚙", name: "Settings" }
+        { icon: "▦", name: "Dashboard", path: "/admin-dashboard" },
+        { icon: "🎫", name: "Manage Queue", path: "/manage-queue" },
+        { icon: "＋", name: "Generate Token", path: "/generate-token" },
+        { icon: "♙", name: "Students", path: "/manage-students" },
+        { icon: "▤", name: "Service History", path: "/token-history" },
+        { icon: "🔔", name: "Notifications", path: "/notifications" },
+        { icon: "⚙", name: "Settings", path: "/settings" }
     ];
 
     return (
@@ -15,18 +20,17 @@ function Sidebar() {
 
             <p className="menu-title">MAIN MENU</p>
 
-            {menuItems.map((item, index) => (
-
-                <div
+            {menuItems.map((item) => (
+                <Link
                     key={item.name}
+                    to={item.path}
                     className={`menu-item ${
-                        index === 0 ? "active" : ""
+                        location.pathname === item.path ? "active" : ""
                     }`}
                 >
                     <span>{item.icon}</span>
                     {item.name}
-                </div>
-
+                </Link>
             ))}
 
             <div className="sidebar-bottom">

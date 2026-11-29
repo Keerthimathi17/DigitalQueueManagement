@@ -1,11 +1,10 @@
 
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Ticket,
   History,
-  UserRound,
   Settings,
   LogOut,
   Bell,
@@ -17,31 +16,34 @@ import {
   Building2,
   Clock3,
   CheckCircle2,
-  Menu
+  Menu,
+  UserRound,
 } from "lucide-react";
 
 const StudentDashboard = () => {
+  const location = useLocation();
+
   const services = [
     {
       name: "Accounts",
       description: "Fee payment and account enquiries",
-      icon: Wallet
+      icon: Wallet,
     },
     {
       name: "Exam Cell",
       description: "Certificates and examination queries",
-      icon: GraduationCap
+      icon: GraduationCap,
     },
     {
       name: "Library",
       description: "Library-related assistance",
-      icon: BookOpen
+      icon: BookOpen,
     },
     {
       name: "Administration",
       description: "General student services",
-      icon: Building2
-    }
+      icon: Building2,
+    },
   ];
 
   const recentTokens = [
@@ -49,20 +51,20 @@ const StudentDashboard = () => {
       token: "A102",
       service: "Exam Cell",
       date: "24 Nov 2026",
-      status: "Completed"
+      status: "Completed",
     },
     {
       token: "L056",
       service: "Library",
       date: "20 Nov 2026",
-      status: "Completed"
+      status: "Completed",
     },
     {
       token: "A089",
       service: "Accounts",
       date: "17 Nov 2026",
-      status: "Cancelled"
-    }
+      status: "Cancelled",
+    },
   ];
 
   return (
@@ -87,7 +89,11 @@ const StudentDashboard = () => {
         <span className="sidebar-heading">WORKSPACE</span>
 
         <nav className="dashboard-menu">
-          <Link to="/student-dashboard" className="active">
+
+          <Link
+            to="/student-dashboard"
+            className={location.pathname === "/student-dashboard" ? "active" : ""}
+          >
             <LayoutDashboard size={19} />
             Dashboard
           </Link>
@@ -97,24 +103,38 @@ const StudentDashboard = () => {
             Generate Token
           </Link>
 
+          <Link to="/token-details">
+            <Ticket size={19} />
+            Token Details
+          </Link>
+
           <Link to="/token-history">
             <History size={19} />
             Token History
           </Link>
+
+          <Link
+            to="/notifications"
+            className={location.pathname === "/notifications" ? "active" : ""}
+          >
+            <Bell size={19} />
+            Notifications
+          </Link>
+
         </nav>
 
         <span className="sidebar-heading">ACCOUNT</span>
 
         <nav className="dashboard-menu">
-          <a href="#profile">
-            <UserRound size={19} />
-            My Profile
-          </a>
 
-          <a href="#settings">
+          <Link
+            to="/settings"
+            className={location.pathname === "/settings" ? "active" : ""}
+          >
             <Settings size={19} />
             Settings
-          </a>
+          </Link>
+
         </nav>
 
         <div className="sidebar-bottom">
@@ -133,6 +153,7 @@ const StudentDashboard = () => {
         <header className="dashboard-topbar">
 
           <div className="topbar-left">
+
             <button className="mobile-menu">
               <Menu size={22} />
             </button>
@@ -141,6 +162,7 @@ const StudentDashboard = () => {
               <span className="topbar-label">STUDENT WORKSPACE</span>
               <h2>Dashboard</h2>
             </div>
+
           </div>
 
           <div className="topbar-actions">
@@ -150,10 +172,14 @@ const StudentDashboard = () => {
               <input placeholder="Search services..." />
             </div>
 
-            <button className="notification-btn" aria-label="Notifications">
+            <Link
+              to="/notifications"
+              className="notification-btn"
+              aria-label="Notifications"
+            >
               <Bell size={19} />
               <span></span>
-            </button>
+            </Link>
 
             <div className="topbar-avatar">K</div>
 
@@ -166,9 +192,14 @@ const StudentDashboard = () => {
           {/* WELCOME */}
 
           <section className="student-welcome">
+
             <div>
-              <span className="section-label">THURSDAY, 27 NOVEMBER 2026</span>
+              <span className="section-label">
+                THURSDAY, 27 NOVEMBER 2026
+              </span>
+
               <h1>Good afternoon, Keerthi.</h1>
+
               <p>
                 What campus service would you like to access today?
               </p>
@@ -178,6 +209,7 @@ const StudentDashboard = () => {
               <Ticket size={18} />
               Generate a token
             </Link>
+
           </section>
 
           {/* ACTIVE TOKEN */}
@@ -185,8 +217,11 @@ const StudentDashboard = () => {
           <section className="active-token-section">
 
             <div className="section-title-row">
+
               <div>
-                <span className="section-label">YOUR CURRENT ACTIVITY</span>
+                <span className="section-label">
+                  YOUR CURRENT ACTIVITY
+                </span>
                 <h3>Active token</h3>
               </div>
 
@@ -194,11 +229,13 @@ const StudentDashboard = () => {
                 <span></span>
                 Sample data
               </span>
+
             </div>
 
             <div className="active-token-card">
 
               <div className="token-main-info">
+
                 <div className="token-icon">
                   <Ticket size={23} />
                 </div>
@@ -208,6 +245,7 @@ const StudentDashboard = () => {
                   <h2>A108</h2>
                   <p>Accounts Department · Fee Enquiry</p>
                 </div>
+
               </div>
 
               <div className="token-status">
@@ -243,6 +281,7 @@ const StudentDashboard = () => {
               <div className="stat-icon sage">
                 <Ticket size={20} />
               </div>
+
               <div>
                 <span>Total tokens</span>
                 <strong>18</strong>
@@ -254,6 +293,7 @@ const StudentDashboard = () => {
               <div className="stat-icon green">
                 <CheckCircle2 size={20} />
               </div>
+
               <div>
                 <span>Completed</span>
                 <strong>15</strong>
@@ -265,6 +305,7 @@ const StudentDashboard = () => {
               <div className="stat-icon amber">
                 <Clock3 size={20} />
               </div>
+
               <div>
                 <span>Pending</span>
                 <strong>1</strong>
@@ -279,6 +320,7 @@ const StudentDashboard = () => {
           <section className="student-services">
 
             <div className="section-title-row">
+
               <div>
                 <span className="section-label">CAMPUS DIRECTORY</span>
                 <h3>Available services</h3>
@@ -287,6 +329,7 @@ const StudentDashboard = () => {
               <Link to="/generate-token" className="view-all-link">
                 View all <ArrowRight size={16} />
               </Link>
+
             </div>
 
             <div className="student-service-grid">
@@ -310,6 +353,7 @@ const StudentDashboard = () => {
                     <span className="service-card-link">
                       Apply for token <ArrowRight size={15} />
                     </span>
+
                   </Link>
                 );
               })}
@@ -323,6 +367,7 @@ const StudentDashboard = () => {
           <section className="recent-history">
 
             <div className="section-title-row">
+
               <div>
                 <span className="section-label">YOUR ACTIVITY</span>
                 <h3>Recent tokens</h3>
@@ -331,9 +376,11 @@ const StudentDashboard = () => {
               <Link to="/token-history" className="view-all-link">
                 Full history <ArrowRight size={16} />
               </Link>
+
             </div>
 
             <div className="history-table-wrapper">
+
               <table className="student-history-table">
 
                 <thead>
@@ -348,9 +395,14 @@ const StudentDashboard = () => {
                 <tbody>
                   {recentTokens.map((token) => (
                     <tr key={token.token}>
-                      <td className="history-token">{token.token}</td>
+
+                      <td className="history-token">
+                        {token.token}
+                      </td>
+
                       <td>{token.service}</td>
                       <td>{token.date}</td>
+
                       <td>
                         <span
                           className={`history-status ${
@@ -362,11 +414,13 @@ const StudentDashboard = () => {
                           {token.status}
                         </span>
                       </td>
+
                     </tr>
                   ))}
                 </tbody>
 
               </table>
+
             </div>
 
           </section>
