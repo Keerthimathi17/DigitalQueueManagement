@@ -1,0 +1,28 @@
+{
+  "name": "queueflow-backend",
+  "version": "1.0.0",
+  "description": "Backend for QueueFlow Digital Queue Management System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "provision-admin": "node scripts/provisionAdmin.js",
+    "check": "node scripts/checkSyntax.js",
+    "test:integration": "node scripts/integrationCheck.js",
+    "test:socket": "node scripts/socketIntegrationCheck.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.9.5",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "socket.io-client": "^4.8.4"
+  }
+}
