@@ -15,6 +15,7 @@ const getSocket = () => {
   if (!socket) {
     socket = io(SOCKET_URL, {
       autoConnect: false,
+      withCredentials: true,
       auth: (callback) => callback({
         token: localStorage.getItem("queueflowToken")
       })

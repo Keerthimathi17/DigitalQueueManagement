@@ -3,6 +3,7 @@ const jwt = require("jsonwebtoken");
 const Service = require("./models/Service");
 const Token = require("./models/Token");
 const User = require("./models/User");
+const { createOriginChecker } = require("./utils/cors");
 
 const userRoom = (userId) => `user:${userId}`;
 const serviceRoom = (serviceId) => `service:${serviceId}`;
@@ -10,12 +11,10 @@ const adminRoom = "role:admin";
 const staffRoom = "role:staff";
 
 const configureSocket = (httpServer, app, allowedOrigins) => {
+    const checkOrigin = createOriginChecker(allowedOrigins);
     const io = new Server(httpServer, {
         cors: {
-            origin(origin, callback) {
-                if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-                return callback(new Error("Origin is not allowed by CORS"));
-            },
+            origin: checkOrigin,
             credentials: true
         }
     });

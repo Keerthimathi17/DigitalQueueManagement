@@ -97,6 +97,7 @@ The frontend defaults to Vite's local URL. Set `VITE_API_BASE_URL` and
 ```powershell
 Set-Location backend
 npm run check
+npm run test:cors
 npm run test:integration
 npm run test:socket
 

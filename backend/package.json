@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "provision-admin": "node scripts/provisionAdmin.js",
     "check": "node scripts/checkSyntax.js",
+    "test:cors": "node scripts/corsCheck.js",
     "test:integration": "node scripts/integrationCheck.js",
     "test:socket": "node scripts/socketIntegrationCheck.js"
   },

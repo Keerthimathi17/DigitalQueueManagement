@@ -59,6 +59,12 @@ Configure these environment variables in Render:
 - `CLIENT_URL`: An alternative single-origin setting. Use either this or
   `CLIENT_URLS`; `CLIENT_URLS` takes precedence.
 
+The backend also permits the exact production frontend origin
+`https://digital-queue-management-ivory.vercel.app` and local development
+origin `http://localhost:5173` by default. `CLIENT_URL` and `CLIENT_URLS`
+are combined and normalized, so comma-separated values, JSON arrays, and
+trailing slashes are accepted.
+
 Render provides `PORT` automatically. Do not set it manually unless you are
 using a non-Render environment. The server listens on `process.env.PORT`.
 
