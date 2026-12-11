@@ -19,6 +19,7 @@ const StudentSignup = () => {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     fullName: "",
@@ -41,11 +42,13 @@ const StudentSignup = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (isSubmitting) return;
     if (formData.password !== formData.confirmPassword) {
       alert("Passwords do not match!");
       return;
     }
 
+    setIsSubmitting(true);
     try {
       const data = await apiRequest("/auth/register/student", {
         method: "POST",
@@ -64,6 +67,8 @@ const StudentSignup = () => {
       navigate("/student-dashboard");
     } catch (error) {
       alert(error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -245,8 +250,9 @@ const StudentSignup = () => {
 
           </div>
 
-          <button type="submit" className="auth-submit signup-submit">
-            Create account <ArrowRight size={18} />
+          <button type="submit" className="auth-submit signup-submit" disabled={isSubmitting}>
+            {isSubmitting ? "Creating account..." : "Create account"}
+            <ArrowRight size={18} />
           </button>
 
         </form>

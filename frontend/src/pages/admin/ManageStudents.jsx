@@ -15,12 +15,26 @@ import {
   UserCheck,
   UserX,
   Mail,
+  Plus,
+  X,
+  Save,
 } from "lucide-react";
 import { apiRequest, logout } from "../../services/api";
 
 const ManageStudents = () => {
   const [students, setStudents] = useState([]);
   const [loadError, setLoadError] = useState("");
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [newStudent, setNewStudent] = useState({
+    name: "",
+    email: "",
+    password: "",
+    registerNumber: "",
+    department: "CSE",
+    year: "1",
+    phone: ""
+  });
 
   const loadStudents = () => apiRequest("/admin/students")
     .then((items) => setStudents(items.map((student) => ({
@@ -74,6 +88,33 @@ const ManageStudents = () => {
       await loadStudents();
     } catch (error) {
       setLoadError(error.message);
+    }
+  };
+
+  const createStudent = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setLoadError("");
+    try {
+      await apiRequest("/admin/students", {
+        method: "POST",
+        body: JSON.stringify(newStudent)
+      });
+      setShowCreateForm(false);
+      setNewStudent({
+        name: "",
+        email: "",
+        password: "",
+        registerNumber: "",
+        department: "CSE",
+        year: "1",
+        phone: ""
+      });
+      await loadStudents();
+    } catch (error) {
+      setLoadError(error.message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -166,6 +207,13 @@ const ManageStudents = () => {
                 View student records and manage their portal access.
               </p>
             </div>
+            <button type="button" className="service-add-button" onClick={() => {
+              setLoadError("");
+              setShowCreateForm(true);
+            }}>
+              <Plus size={17} />
+              Add Student
+            </button>
           </section>
 
           <section className="student-summary-grid">
@@ -335,6 +383,58 @@ const ManageStudents = () => {
           </div>
         </div>
       </main>
+      {showCreateForm && (
+        <div className="service-modal-overlay">
+          <div className="service-modal" role="dialog" aria-modal="true" aria-labelledby="create-student-title">
+            <div className="service-modal-heading">
+              <div>
+                <p className="admin-eyebrow">ACCOUNT MANAGEMENT</p>
+                <h2 id="create-student-title">Create Student Account</h2>
+              </div>
+              <button type="button" className="service-modal-close" onClick={() => setShowCreateForm(false)} aria-label="Close form">
+                <X size={19} />
+              </button>
+            </div>
+            <form onSubmit={createStudent}>
+              <label htmlFor="student-name">Full name</label>
+              <input id="student-name" required value={newStudent.name} onChange={(event) => setNewStudent({ ...newStudent, name: event.target.value })} />
+              <label htmlFor="student-email">Email</label>
+              <input id="student-email" type="email" required value={newStudent.email} onChange={(event) => setNewStudent({ ...newStudent, email: event.target.value })} />
+              <label htmlFor="student-password">Temporary password (8+ characters)</label>
+              <input id="student-password" type="password" minLength={8} required value={newStudent.password} onChange={(event) => setNewStudent({ ...newStudent, password: event.target.value })} />
+              <label htmlFor="student-register-number">Register number</label>
+              <input id="student-register-number" required value={newStudent.registerNumber} onChange={(event) => setNewStudent({ ...newStudent, registerNumber: event.target.value })} />
+              <label htmlFor="student-department">Department</label>
+              <select id="student-department" value={newStudent.department} onChange={(event) => setNewStudent({ ...newStudent, department: event.target.value })}>
+                <option value="EEE">EEE</option>
+                <option value="ECE">ECE</option>
+                <option value="CSE">CSE</option>
+                <option value="IT">IT</option>
+                <option value="MECH">MECH</option>
+                <option value="CIVIL">CIVIL</option>
+                <option value="OTHER">OTHER</option>
+              </select>
+              <label htmlFor="student-year">Year</label>
+              <select id="student-year" value={newStudent.year} onChange={(event) => setNewStudent({ ...newStudent, year: event.target.value })}>
+                <option value="1">First Year</option>
+                <option value="2">Second Year</option>
+                <option value="3">Third Year</option>
+                <option value="4">Final Year</option>
+              </select>
+              <label htmlFor="student-phone">Phone</label>
+              <input id="student-phone" value={newStudent.phone} onChange={(event) => setNewStudent({ ...newStudent, phone: event.target.value })} />
+              {loadError && <p className="service-form-error" role="alert">{loadError}</p>}
+              <div className="service-modal-actions">
+                <button type="button" className="service-cancel-button" onClick={() => setShowCreateForm(false)}>Cancel</button>
+                <button type="submit" className="service-save-button" disabled={saving}>
+                  <Save size={16} />
+                  {saving ? "Creating..." : "Create account"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

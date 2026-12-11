@@ -55,7 +55,12 @@ const Settings = () => {
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem(`queueflowPreferences_${role}`);
-    return saved ? JSON.parse(saved) : defaultPreferences;
+    if (!saved) return defaultPreferences;
+    try {
+      return JSON.parse(saved);
+    } catch {
+      return defaultPreferences;
+    }
   });
 
   const [passwords, setPasswords] = useState({

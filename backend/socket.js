@@ -68,7 +68,11 @@ const configureSocket = (httpServer, app, allowedOrigins) => {
         const { id, role } = socket.data.user;
         const personalRoom = userRoom(id);
         socket.join(personalRoom);
-        socket.join(role === "admin" ? adminRoom : staffRoom);
+        if (role === "admin") {
+            socket.join(adminRoom);
+        } else if (role === "staff") {
+            socket.join(staffRoom);
+        }
         for (const serviceId of socket.data.serviceIds || []) socket.join(serviceRoom(serviceId));
         if (role === "staff") {
             io.to(adminRoom).emit("staff-connected", { userId: id, connected: true });
