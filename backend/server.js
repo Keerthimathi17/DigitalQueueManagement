@@ -6,7 +6,7 @@ const dotenv = require("dotenv");
 const envPath = path.resolve(__dirname, ".env");
 const dotenvResult = dotenv.config({ path: envPath });
 
-if (dotenvResult.error) {
+if (dotenvResult.error && dotenvResult.error.code !== "ENOENT") {
     console.error(`Unable to load backend environment file: ${envPath}`);
     process.exit(1);
 }
@@ -18,7 +18,7 @@ const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 const { configureSocket } = require("./socket");
 
 const app = express();
-const allowedOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || "http://localhost:5173")
+const allowedOrigins = (process.env.CLIENT_URLS || process.env.CLIENT_URL || "")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean);
@@ -42,6 +42,10 @@ app.use("/api/staff", require("./routes/staffRoutes"));
 app.use("/api/admin", require("./routes/adminRoutes"));
 app.use("/api/tokens", require("./routes/tokenRoutes"));
 app.use("/api/services", require("./routes/serviceRoutes"));
+
+app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+});
 
 app.get("/", (req, res) => {
     res.status(200).json({ message: "QueueFlow Backend is running", status: "success" });
