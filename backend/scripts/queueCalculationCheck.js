@@ -109,15 +109,18 @@ const run = async () => {
     );
 
     const first = await createToken(baseUrl, studentJwt, accountsService._id, "First queue check");
-    assert(first.queuePosition === 1 && first.estimatedWaitingMinutes === 0,
+    assert(first.queuePosition === 1 && first.activeTokensAhead === 0 &&
+        first.estimatedWaitingMinutes === 0,
         "First token did not get position 1 with a zero wait");
 
     const second = await createToken(baseUrl, studentJwt, accountsService._id, "Second queue check");
-    assert(second.queuePosition === 2 && second.estimatedWaitingMinutes === 10,
+    assert(second.queuePosition === 2 && second.activeTokensAhead === 1 &&
+        second.estimatedWaitingMinutes === 10,
         "Second token did not get position 2 with a 10-minute wait");
 
     const third = await createToken(baseUrl, studentJwt, accountsService._id, "Third queue check");
-    assert(third.queuePosition === 3 && third.estimatedWaitingMinutes === 20,
+    assert(third.queuePosition === 3 && third.activeTokensAhead === 2 &&
+        third.estimatedWaitingMinutes === 20,
         "Multiple waiting tokens did not calculate correctly");
 
     const servingResponse = await request(
@@ -128,11 +131,13 @@ const run = async () => {
     );
     assert(servingResponse.status === 200, "Staff could not start serving the first token");
     assert(servingResponse.body.token.queuePosition === null &&
+        servingResponse.body.token.activeTokensAhead === 0 &&
         servingResponse.body.token.estimatedWaitingMinutes === 0,
     "Serving token did not follow existing queue rules");
 
     const secondDetails = await request(baseUrl, `/tokens/${second._id}`, studentJwt);
     assert(secondDetails.body.queuePosition === 1 &&
+        secondDetails.body.activeTokensAhead === 0 &&
         secondDetails.body.estimatedWaitingMinutes === 0,
     "Waiting position did not update after serving");
 
@@ -143,6 +148,8 @@ const run = async () => {
         { method: "PATCH", body: JSON.stringify({ status: "Completed" }) }
     );
     assert(completedResponse.status === 200 &&
+        completedResponse.body.token.queuePosition === null &&
+        completedResponse.body.token.activeTokensAhead === null &&
         completedResponse.body.token.estimatedWaitingMinutes === null,
     "Completed token retained an active estimate");
 
@@ -153,6 +160,8 @@ const run = async () => {
         { method: "PATCH" }
     );
     assert(cancelledResponse.status === 200 &&
+        cancelledResponse.body.token.queuePosition === null &&
+        cancelledResponse.body.token.activeTokensAhead === null &&
         cancelledResponse.body.token.estimatedWaitingMinutes === null,
     "Cancelled token retained an active estimate");
 

@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../services/api";
 import { formatWaitingTime } from "../../utils/formatWaitingTime";
+import { getQueuePositionDisplay } from "../../utils/queuePosition";
+import useQueueEvents from "../../hooks/useQueueEvents";
 
 const TokenHistory = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -26,7 +28,7 @@ const TokenHistory = () => {
   const [tokenRecords, setTokenRecords] = useState([]);
   const [loadError, setLoadError] = useState("");
 
-  useEffect(() => {
+  const refreshHistory = useCallback(() => {
     apiRequest("/tokens/history")
       .then((tokens) => {
         setTokenRecords(tokens.map((token) => ({
@@ -39,11 +41,18 @@ const TokenHistory = () => {
             : "Date not available",
           status: token.status,
           queuePosition: token.queuePosition,
+          activeTokensAhead: token.activeTokensAhead,
           estimatedWaitingMinutes: token.estimatedWaitingMinutes
         })));
       })
       .catch((error) => setLoadError(error.message));
   }, []);
+
+  useEffect(() => {
+    refreshHistory();
+  }, [refreshHistory]);
+
+  useQueueEvents(refreshHistory);
 
   // Search and filter records.
   const filteredTokens = useMemo(() => {
@@ -262,9 +271,7 @@ const TokenHistory = () => {
                     </td>
 
                     <td>
-                      {token.status === "Waiting"
-                        ? token.queuePosition ?? "Unavailable"
-                        : "—"}
+                      {getQueuePositionDisplay(token)}
                     </td>
 
                     <td>

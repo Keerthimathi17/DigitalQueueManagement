@@ -21,6 +21,7 @@ import {
 import { apiRequest, logout } from "../../services/api";
 import useQueueEvents from "../../hooks/useQueueEvents";
 import { formatWaitingTime } from "../../utils/formatWaitingTime";
+import { getQueuePositionDisplay } from "../../utils/queuePosition";
 
 const StudentDashboard = () => {
   const location = useLocation();
@@ -255,7 +256,7 @@ const StudentDashboard = () => {
 
               <div className="token-metric">
                 <span>YOUR POSITION</span>
-                <strong>{activeToken?.queuePosition ?? "—"}</strong>
+                <strong>{getQueuePositionDisplay(activeToken)}</strong>
                 <small>In the queue</small>
               </div>
 

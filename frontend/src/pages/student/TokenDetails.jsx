@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, Navigate } from "react-router-dom";
 import {
   ArrowLeft,
@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../services/api";
 import { formatWaitingTime } from "../../utils/formatWaitingTime";
+import { getQueuePositionDisplay } from "../../utils/queuePosition";
+import useQueueEvents from "../../hooks/useQueueEvents";
 
 const TokenDetails = () => {
   const location = useLocation();
@@ -44,10 +46,11 @@ const TokenDetails = () => {
   const [token, setToken] = useState(location.state?.token || storedToken);
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
+  const tokenId = token?.id;
 
-  useEffect(() => {
-    if (!token?.id) return;
-    apiRequest(`/tokens/${token.id}`)
+  const refreshToken = useCallback(() => {
+    if (!tokenId) return;
+    apiRequest(`/tokens/${tokenId}`)
       .then((record) => setToken({
         id: record._id,
         number: record.tokenNumber,
@@ -62,14 +65,27 @@ const TokenDetails = () => {
         averageServiceTimeMinutes: record.averageServiceTimeMinutes
       }))
       .catch((error) => setLoadError(error.message));
-  }, [token?.id]);
+  }, [tokenId]);
+
+  useEffect(() => {
+    refreshToken();
+  }, [refreshToken]);
+
+  useQueueEvents(refreshToken);
 
   const cancelToken = async () => {
     if (!window.confirm("Cancel this token? This action cannot be undone.")) return;
     setSaving(true);
     try {
       const response = await apiRequest(`/tokens/${token.id}/cancel`, { method: "PATCH" });
-      setToken((current) => ({ ...current, status: response.token.status }));
+      setToken((current) => ({
+        ...current,
+        status: response.token.status,
+        queuePosition: response.token.queuePosition,
+        activeTokensAhead: response.token.activeTokensAhead,
+        estimatedWaitingMinutes: response.token.estimatedWaitingMinutes,
+        averageServiceTimeMinutes: response.token.averageServiceTimeMinutes
+      }));
     } catch (error) {
       setLoadError(error.message);
     } finally {
@@ -186,7 +202,7 @@ const TokenDetails = () => {
 
             <div>
               <span>Queue position</span>
-              <strong>{token.queuePosition ?? "—"}</strong>
+              <strong>{getQueuePositionDisplay(token)}</strong>
               <small>
                 Based on active waiting tokens
               </small>
