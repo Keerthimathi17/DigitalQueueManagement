@@ -10,6 +10,7 @@
     "check": "node scripts/checkSyntax.js",
     "test:cors": "node scripts/corsCheck.js",
     "test:integration": "node scripts/integrationCheck.js",
+    "test:queue": "node scripts/queueCalculationCheck.js",
     "test:socket": "node scripts/socketIntegrationCheck.js"
   },
   "dependencies": {

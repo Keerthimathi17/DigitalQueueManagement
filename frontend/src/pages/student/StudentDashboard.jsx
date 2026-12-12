@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { apiRequest, logout } from "../../services/api";
 import useQueueEvents from "../../hooks/useQueueEvents";
+import { formatWaitingTime } from "../../utils/formatWaitingTime";
 
 const StudentDashboard = () => {
   const location = useLocation();
@@ -260,8 +261,18 @@ const StudentDashboard = () => {
 
               <div className="token-metric">
                 <span>ESTIMATED WAIT</span>
-                <strong>—</strong>
-                <small>Not available</small>
+                <strong>
+                  {activeToken && !["Completed", "Cancelled"].includes(activeToken.status)
+                    ? formatWaitingTime(activeToken.estimatedWaitingMinutes)
+                    : "—"}
+                </strong>
+                <small>
+                  {activeToken?.status === "Serving"
+                    ? "Currently serving"
+                    : activeToken?.averageServiceTimeMinutes
+                      ? `${activeToken.averageServiceTimeMinutes} min per token`
+                      : "Not available"}
+                </small>
               </div>
 
               <Link to="/token-details" state={{ token: activeToken ? {
@@ -271,7 +282,10 @@ const StudentDashboard = () => {
                 service: activeToken.service?.name,
                 date: activeToken.visitDate,
                 status: activeToken.status,
-                queuePosition: activeToken.queuePosition
+                queuePosition: activeToken.queuePosition,
+                activeTokensAhead: activeToken.activeTokensAhead,
+                estimatedWaitingMinutes: activeToken.estimatedWaitingMinutes,
+                averageServiceTimeMinutes: activeToken.averageServiceTimeMinutes
               } : null }} className="token-view-link">
                 View details <ArrowRight size={17} />
               </Link>

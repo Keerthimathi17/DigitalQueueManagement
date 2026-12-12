@@ -28,4 +28,11 @@ publishQueueEvents.publishServiceQueueUpdate = (req, serviceId, isActive) => {
     });
 };
 
+publishQueueEvents.publishSettingsUpdate = (req) => {
+    const io = req.app.get("io");
+    if (!io) return;
+
+    io.emit("queue-updated", { settingsUpdated: true });
+};
+
 module.exports = publishQueueEvents;

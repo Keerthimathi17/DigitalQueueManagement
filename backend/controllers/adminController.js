@@ -3,6 +3,8 @@ const Token = require("../models/Token");
 const Service = require("../models/Service");
 const asyncHandler = require("../utils/asyncHandler");
 const { isValidObjectId } = require("../utils/validate");
+const { getSettings } = require("../services/queueService");
+const publishQueueEvents = require("../utils/queueEvents");
 
 exports.getDashboard = asyncHandler(async (req, res) => {
     const startOfDay = new Date();
@@ -166,4 +168,29 @@ exports.deleteUser = asyncHandler(async (req, res) => {
     user.isActive = false;
     await user.save();
     res.status(200).json({ message: "User account deactivated successfully" });
+});
+
+exports.getSettings = asyncHandler(async (req, res) => {
+    const settings = await getSettings();
+    res.status(200).json({
+        averageServiceTimeMinutes: settings.averageServiceTimeMinutes
+    });
+});
+
+exports.updateSettings = asyncHandler(async (req, res) => {
+    const value = req.body?.averageServiceTimeMinutes;
+    if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+        const error = new Error("Average service time must be a positive number");
+        error.statusCode = 400;
+        throw error;
+    }
+
+    const settings = await getSettings();
+    settings.averageServiceTimeMinutes = value;
+    await settings.save();
+    publishQueueEvents.publishSettingsUpdate(req);
+    res.status(200).json({
+        message: "Queue settings updated successfully",
+        averageServiceTimeMinutes: settings.averageServiceTimeMinutes
+    });
 });

@@ -5,6 +5,7 @@ const User = require("../models/User");
 const asyncHandler = require("../utils/asyncHandler");
 const { isValidObjectId } = require("../utils/validate");
 const publishQueueEvents = require("../utils/queueEvents");
+const { withQueueDetails } = require("../services/queueService");
 
 const allowedStatuses = ["Waiting", "Serving", "Completed", "Cancelled"];
 
@@ -23,24 +24,6 @@ const isStaffPermittedForToken = async (staffId, token) => {
 
     const service = await Service.findById(serviceId).select("assignedStaff");
     return service?.assignedStaff?.some((id) => String(id) === String(staffId)) || false;
-};
-
-const withQueuePosition = async (token) => {
-    const item = token.toObject();
-    if (item.status === "Waiting") {
-        item.queuePosition = await Token.countDocuments({
-            service: item.service._id || item.service,
-            visitDate: item.visitDate,
-            status: "Waiting",
-            $or: [
-                { createdAt: { $lt: item.createdAt } },
-                { createdAt: item.createdAt, _id: { $lt: item._id } }
-            ]
-        }) + 1;
-    } else {
-        item.queuePosition = null;
-    }
-    return item;
 };
 
 exports.createToken = asyncHandler(async (req, res) => {
@@ -102,7 +85,7 @@ exports.createToken = asyncHandler(async (req, res) => {
     publishQueueEvents(req, token, ["new-token"]);
     res.status(201).json({
         message: "Token generated successfully",
-        token: await withQueuePosition(token)
+        token: await withQueueDetails(token)
     });
 });
 
@@ -111,7 +94,7 @@ exports.getMyTokens = asyncHandler(async (req, res) => {
         .populate("service", "name department")
         .populate("user", "name email role")
         .sort({ createdAt: -1 });
-    res.status(200).json(await Promise.all(tokens.map(withQueuePosition)));
+    res.status(200).json(await Promise.all(tokens.map(withQueueDetails)));
 });
 
 exports.getTokenById = asyncHandler(async (req, res) => {
@@ -139,23 +122,7 @@ exports.getTokenById = asyncHandler(async (req, res) => {
         error.statusCode = 403;
         throw error;
     }
-    if (token.status === "Waiting") {
-        const queuePosition = await Token.countDocuments({
-            service: token.service._id,
-            visitDate: token.visitDate,
-            status: "Waiting",
-            $or: [
-                { createdAt: { $lt: token.createdAt } },
-                { createdAt: token.createdAt, _id: { $lt: token._id } }
-            ]
-        }) + 1;
-        token = token.toObject();
-        token.queuePosition = queuePosition;
-    } else {
-        token = token.toObject();
-        token.queuePosition = null;
-    }
-    res.status(200).json(token);
+    res.status(200).json(await withQueueDetails(token));
 });
 
 exports.getAllTokens = asyncHandler(async (req, res) => {
@@ -180,7 +147,7 @@ exports.getAllTokens = asyncHandler(async (req, res) => {
         .populate("user", "name email role registerNumber department")
         .populate("service", "name department")
         .sort({ createdAt: -1 });
-    res.status(200).json(await Promise.all(tokens.map(withQueuePosition)));
+    res.status(200).json(await Promise.all(tokens.map(withQueueDetails)));
 });
 
 exports.updateTokenStatus = asyncHandler(async (req, res) => {
@@ -243,7 +210,10 @@ exports.updateTokenStatus = asyncHandler(async (req, res) => {
     publishQueueEvents(req, updatedToken, status === "Cancelled"
         ? ["token-status-updated", "token-cancelled"]
         : ["token-status-updated"]);
-    res.status(200).json({ message: "Token status updated", token: updatedToken });
+    res.status(200).json({
+        message: "Token status updated",
+        token: await withQueueDetails(updatedToken)
+    });
 });
 
 exports.cancelToken = asyncHandler(async (req, res) => {
@@ -285,5 +255,8 @@ exports.cancelToken = asyncHandler(async (req, res) => {
         throw error;
     }
     publishQueueEvents(req, updatedToken, ["token-status-updated", "token-cancelled"]);
-    res.status(200).json({ message: "Token cancelled successfully", token: updatedToken });
+    res.status(200).json({
+        message: "Token cancelled successfully",
+        token: await withQueueDetails(updatedToken)
+    });
 });

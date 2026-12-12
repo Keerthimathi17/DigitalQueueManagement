@@ -10,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { apiRequest } from "../../services/api";
+import { formatWaitingTime } from "../../utils/formatWaitingTime";
 
 const TokenDetails = () => {
   const location = useLocation();
@@ -55,7 +56,10 @@ const TokenDetails = () => {
         date: record.visitDate,
         status: record.status,
         purpose: record.purpose,
-        queuePosition: record.queuePosition
+        queuePosition: record.queuePosition,
+        activeTokensAhead: record.activeTokensAhead,
+        estimatedWaitingMinutes: record.estimatedWaitingMinutes,
+        averageServiceTimeMinutes: record.averageServiceTimeMinutes
       }))
       .catch((error) => setLoadError(error.message));
   }, [token?.id]);
@@ -190,9 +194,17 @@ const TokenDetails = () => {
 
             <div>
               <span>Estimated waiting time</span>
-              <strong>--</strong>
+              <strong>
+                {["Completed", "Cancelled"].includes(token.status)
+                  ? "Not applicable"
+                  : formatWaitingTime(token.estimatedWaitingMinutes)}
+              </strong>
               <small>
-                Depends on live queue activity
+                {token.status === "Serving"
+                  ? "Currently serving"
+                  : token.averageServiceTimeMinutes
+                    ? `Based on ${token.averageServiceTimeMinutes} minutes per token`
+                    : "Waiting estimate unavailable"}
               </small>
             </div>
 
@@ -201,7 +213,9 @@ const TokenDetails = () => {
           <div className="queue-demo-note">
             <Info size={17} />
 
-            Estimated waiting time is not configured. Queue position is calculated from active tokens.
+            {token.status === "Waiting"
+              ? `${token.activeTokensAhead ?? "No"} active token${token.activeTokensAhead === 1 ? "" : "s"} ahead`
+              : "Waiting estimates are shown only for active queue requests."}
           </div>
           {loadError && <p role="alert">{loadError}</p>}
 

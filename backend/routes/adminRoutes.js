@@ -7,7 +7,9 @@ const {
     getUsersByRole,
     updateUser,
     deleteUser,
-    createUser
+    createUser,
+    getSettings,
+    updateSettings
 } = require("../controllers/adminController");
 const { protect, authorize } = require("../middleware/authMiddleware");
 
@@ -18,5 +20,7 @@ router.post("/students", protect, authorize("admin"), createUser("student"));
 router.post("/staff", protect, authorize("admin"), createUser("staff"));
 router.patch("/users/:id", protect, authorize("admin"), updateUser);
 router.delete("/users/:id", protect, authorize("admin"), deleteUser);
+router.get("/settings", protect, authorize("admin"), getSettings);
+router.patch("/settings", protect, authorize("admin"), updateSettings);
 
 module.exports = router;

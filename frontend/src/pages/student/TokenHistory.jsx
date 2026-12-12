@@ -14,6 +14,7 @@ import {
   History
 } from "lucide-react";
 import { apiRequest } from "../../services/api";
+import { formatWaitingTime } from "../../utils/formatWaitingTime";
 
 const TokenHistory = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -36,7 +37,9 @@ const TokenHistory = () => {
           date: token.visitDate
             ? new Date(token.visitDate).toLocaleDateString()
             : "Date not available",
-          status: token.status
+          status: token.status,
+          queuePosition: token.queuePosition,
+          estimatedWaitingMinutes: token.estimatedWaitingMinutes
         })));
       })
       .catch((error) => setLoadError(error.message));
@@ -215,6 +218,8 @@ const TokenHistory = () => {
                   <th>Department / Service</th>
                   <th>Booking date</th>
                   <th>Status</th>
+                  <th>Queue position</th>
+                  <th>Estimated wait</th>
                   <th>Details</th>
                 </tr>
               </thead>
@@ -254,6 +259,20 @@ const TokenHistory = () => {
                       >
                         {token.status || "Waiting"}
                       </span>
+                    </td>
+
+                    <td>
+                      {token.status === "Waiting"
+                        ? token.queuePosition ?? "Unavailable"
+                        : "—"}
+                    </td>
+
+                    <td>
+                      {token.status === "Waiting"
+                        ? formatWaitingTime(token.estimatedWaitingMinutes)
+                        : token.status === "Serving"
+                          ? "Currently serving"
+                          : "Not applicable"}
                     </td>
 
                     <td>

@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Eye,
   EyeOff,
+  Clock3,
 } from "lucide-react";
 import { apiRequest } from "../../services/api";
 
@@ -46,12 +47,20 @@ const Settings = () => {
 
   const [profile, setProfile] = useState({ name: "", email: "", registerNumber: "", department: "", phone: "", year: "" });
   const [loadError, setLoadError] = useState("");
+  const [averageServiceTime, setAverageServiceTime] = useState("10");
 
   useEffect(() => {
     apiRequest("/user/profile")
       .then(({ user }) => setProfile(user))
       .catch((error) => setLoadError(error.message));
   }, []);
+
+  useEffect(() => {
+    if (role !== "admin") return;
+    apiRequest("/admin/settings")
+      .then((settings) => setAverageServiceTime(String(settings.averageServiceTimeMinutes)))
+      .catch((error) => setLoadError(error.message));
+  }, [role]);
 
   const [notifications, setNotifications] = useState(() => {
     const saved = localStorage.getItem(`queueflowPreferences_${role}`);
@@ -152,6 +161,26 @@ const Settings = () => {
     }).catch((error) => setMessage(error.message));
   };
 
+  const handleQueueSettingsSave = async () => {
+    const value = Number(averageServiceTime);
+    if (!Number.isFinite(value) || value <= 0) {
+      setLoadError("Average service time must be a positive number.");
+      return;
+    }
+    try {
+      const settings = await apiRequest("/admin/settings", {
+        method: "PATCH",
+        body: JSON.stringify({ averageServiceTimeMinutes: value })
+      });
+      setAverageServiceTime(String(settings.averageServiceTimeMinutes));
+      setLoadError("");
+      setMessage("Queue settings have been saved.");
+      setTimeout(() => setMessage(""), 3000);
+    } catch (error) {
+      setLoadError(error.message);
+    }
+  };
+
   const preferenceItems = [
     {
       key: "tokenUpdates",
@@ -200,6 +229,35 @@ const Settings = () => {
       {loadError && <p role="alert">{loadError}</p>}
 
       <div className="settings-layout">
+        {role === "admin" && (
+          <section className="settings-card">
+            <div className="settings-section-heading">
+              <div className="settings-section-icon">
+                <Clock3 size={20} />
+              </div>
+              <div>
+                <h2>Estimated Waiting Time</h2>
+                <p>Set the average minutes required to serve one token.</p>
+              </div>
+            </div>
+
+            <div className="settings-field">
+              <label>Average service time (minutes)</label>
+              <input
+                type="number"
+                min="0.1"
+                step="0.1"
+                value={averageServiceTime}
+                onChange={(event) => setAverageServiceTime(event.target.value)}
+              />
+            </div>
+
+            <button className="password-update-button" type="button" onClick={handleQueueSettingsSave}>
+              Save Queue Settings
+            </button>
+          </section>
+        )}
+
         <section className="settings-card">
           <div className="settings-section-heading">
             <div className="settings-section-icon">
