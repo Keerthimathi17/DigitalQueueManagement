@@ -1,11 +1,19 @@
+export const normalizeTokenStatus = (status) => {
+  if (typeof status !== "string") return "";
+  return status.trim().toLowerCase();
+};
+
 export const getQueuePositionDisplay = (token) => {
   if (!token) return "Unavailable";
 
-  if (token.status === "Serving") return "Currently Serving";
-  if (["Completed", "Cancelled"].includes(token.status)) {
-    return token.status;
+  const status = normalizeTokenStatus(token.status);
+
+  if (status === "serving") return "Currently Serving";
+  if (status === "completed") return "Completed";
+  if (status === "cancelled") return "Cancelled";
+  if (status !== "waiting") {
+    return "Unavailable";
   }
-  if (token.status !== "Waiting") return "Unavailable";
 
   if (Number.isFinite(token.queuePosition) && token.queuePosition > 0) {
     return token.queuePosition;

@@ -21,7 +21,10 @@ import {
 import { apiRequest, logout } from "../../services/api";
 import useQueueEvents from "../../hooks/useQueueEvents";
 import { formatWaitingTime } from "../../utils/formatWaitingTime";
-import { getQueuePositionDisplay } from "../../utils/queuePosition";
+import {
+  getQueuePositionDisplay,
+  normalizeTokenStatus
+} from "../../utils/queuePosition";
 
 const StudentDashboard = () => {
   const location = useLocation();
@@ -62,7 +65,9 @@ const StudentDashboard = () => {
     }));
   }, [serviceData]);
   const recentTokens = tokens.slice(0, 5);
-  const activeToken = tokens.find((token) => ["Waiting", "Serving"].includes(token.status));
+  const activeToken = tokens.find((token) =>
+    ["waiting", "serving"].includes(normalizeTokenStatus(token.status))
+  );
   const completedCount = tokens.filter((token) => token.status === "Completed").length;
   const pendingCount = tokens.filter((token) => ["Waiting", "Serving"].includes(token.status)).length;
 
